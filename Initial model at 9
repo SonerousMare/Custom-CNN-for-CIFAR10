@@ -1,0 +1,52 @@
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+import tensorflow as tf
+from tensorflow import keras
+from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten
+from keras.datasets import cifar10
+from keras.utils import to_categorical
+
+#Loading the data
+(x_train, y_train), (x_test, y_test) = keras.datasets.cifar10.load_data()
+
+#Normalising the data. We have to convert from uint8 to float first!
+x_train = x_train.astype('float32')/255.0
+x_test = x_test.astype('float32')/255.0 
+
+#Increase dimensions for intake by the convoluational layers
+#x_train = np.expand_dims(x_train, axis = -1)
+#x_test = np.expand_dims(x_test, axis = -1)
+
+#Something about having only 10 classes, not sure what
+y_train = to_categorical(y_train, 10)
+y_test = to_categorical(y_test, 10)
+
+#Building the model
+model = keras.Sequential()
+#1st layer
+model.add(Conv2D(32,(3,3), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
+model.add(Dropout(0.2))
+
+#2nd layer
+model.add(Conv2D(32,(3,3), activation = 'relu'))
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
+model.add(Dropout(0.2))
+
+Flatten()
+#Make Dense layers
+model.add(Dense(512, activation = 'tanh'))
+model.add(Dense(10,activation = 'softmax'))
+
+#Model training
+model.compile(optimizer = 'adam', loss = 'binary_crossentropy', metrics = ['accuracy'])
+
+history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 22, batch_size = 64, verbose = 1)
+
+test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
+print(f"test accuracy: {test_acc}")
