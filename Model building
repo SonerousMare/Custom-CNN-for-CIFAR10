@@ -27,26 +27,31 @@ y_test = to_categorical(y_test, 10)
 #Building the model
 model = keras.Sequential()
 #1st layer
-model.add(Conv2D(32,(3,3), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
+model.add(Conv2D(64,(3,3), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
 model.add(BatchNormalization())
 model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
 model.add(Dropout(0.2))
 
-#2nd layer
-model.add(Conv2D(32,(3,3), activation = 'relu'))
+model.add(Conv2D(64,(3,3), activation= 'relu'))  #Remember that input shape has to be the size of the dataset
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
+model.add(Dropout(0.2))
+
+#3rd layer
+model.add(Conv2D(64,(3,3), activation = 'relu'))
 model.add(BatchNormalization())
 model.add(GlobalAveragePooling2D())
 model.add(Dropout(0.3))
 
 model.add(Flatten())
 #Make Dense layers
-model.add(Dense(512, activation = 'relu'))
+model.add(Dense(256, activation = 'relu'))
 model.add(Dense(10,activation = 'softmax'))
 
 #Model training
 model.compile(optimizer = 'adam', loss = 'categorical_crossentropy', metrics = ['accuracy'])
 
-history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 10, batch_size = 128, verbose = 1)
+history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 10, batch_size = 256, verbose = 1)
 
 test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
 print(f"test accuracy: {test_acc}")
@@ -59,3 +64,8 @@ print(f"test accuracy: {test_acc}")
 
 #### With global average pooling layer
 #Going up SO slowly! stopped training
+
+##With more adjustments
+# Epoch 10/10
+# 313/313 ━━━━━━━━━━━━━━━━━━━━ 40s 83ms/step - accuracy: 0.6361 - loss: 1.0242 - val_accuracy: 0.6526 - val_loss: 0.9822
+# test accuracy: 0.6470000147819519
