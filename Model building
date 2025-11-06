@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 import tensorflow as tf
 from tensorflow import keras
-from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalMaxPooling2D
+from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalAveragePooling2D
 from keras.datasets import cifar10
 from keras.utils import to_categorical
 
@@ -35,12 +35,12 @@ model.add(Dropout(0.2))
 #2nd layer
 model.add(Conv2D(32,(3,3), activation = 'relu'))
 model.add(BatchNormalization())
-model.add(GlobalMaxPooling2D())
-model.add(Dropout(0.2))
+model.add(GlobalAveragePooling2D())
+model.add(Dropout(0.3))
 
 model.add(Flatten())
 #Make Dense layers
-model.add(Dense(512, activation = 'tanh'))
+model.add(Dense(512, activation = 'relu'))
 model.add(Dense(10,activation = 'softmax'))
 
 #Model training
@@ -56,3 +56,6 @@ print(f"test accuracy: {test_acc}")
 # Epoch 8/8
 # 313/313 ━━━━━━━━━━━━━━━━━━━━ 38s 121ms/step - accuracy: 0.7833 - loss: 0.6251 - val_accuracy: 0.6658 - val_loss: 1.0524
 # test accuracy: 0.659600019454956
+
+#### With global average pooling layer
+#Going up SO slowly! stopped training
