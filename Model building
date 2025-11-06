@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 
 import tensorflow as tf
 from tensorflow import keras
+from keras.callbacks import EarlyStopping
 from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalAveragePooling2D
 from keras.datasets import cifar10
 from keras.utils import to_categorical
@@ -51,7 +52,9 @@ model.add(Dense(10,activation = 'softmax'))
 #Model training
 model.compile(optimizer = 'adam', loss = 'categorical_crossentropy', metrics = ['accuracy'])
 
-history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 10, batch_size = 256, verbose = 1)
+earlystops = EarlyStopping(monitor = 'val_loss', min_delta = 0.001, patience = 7, verbose = 0, restore_best_weights=True)
+
+history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 10, batch_size = 32, callbacks = [earlystops], verbose = 1)
 
 test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
 print(f"test accuracy: {test_acc}")
@@ -69,3 +72,8 @@ print(f"test accuracy: {test_acc}")
 # Epoch 10/10
 # 313/313 ━━━━━━━━━━━━━━━━━━━━ 40s 83ms/step - accuracy: 0.6361 - loss: 1.0242 - val_accuracy: 0.6526 - val_loss: 0.9822
 # test accuracy: 0.6470000147819519
+
+### Added early stopping 
+# Epoch 10/10
+# 157/157 ━━━━━━━━━━━━━━━━━━━━ 63s 401ms/step - accuracy: 0.7132 - loss: 0.8112 - val_accuracy: 0.6819 - val_loss: 0.9453
+# test accuracy: 0.6759999990463257
