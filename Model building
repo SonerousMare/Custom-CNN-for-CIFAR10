@@ -1,8 +1,5 @@
-import os
+
 import numpy as np
-import matplotlib.pyplot as plt
-
-
 import tensorflow as tf
 from tensorflow import keras
 # from keras.callbacks import ReduceLROnPlateau
@@ -13,47 +10,59 @@ from keras.datasets import cifar10
 from keras.utils import to_categorical
 
 #Loading the data
-(x_train, y_train), (x_test, y_test) = keras.datasets.cifar10.load_data()
+(x_train, y_train), (x_test, y_test) = keras.datasets.cifar10.load_data() #delete keras.datasets from this
 
 #Normalising the data. We have to convert from uint8 to float first!
 x_train = x_train.astype('float32')/255.0
 x_test = x_test.astype('float32')/255.0 
 
-#Increase dimensions for intake by the convoluational layers
-#x_train = np.expand_dims(x_train, axis = -1)
-#x_test = np.expand_dims(x_test, axis = -1)
 
-#Something about having only 10 classes, not sure what
 y_train = to_categorical(y_train, 10)
 y_test = to_categorical(y_test, 10)
 
 #Building the model
 model = keras.Sequential()
-#1st layer
+
+#1st layer (input)
 model.add(Conv2D(32,(2,2), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
 model.add(BatchNormalization())
-model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
-model.add(MaxPooling2D(pool_size = (2,2)))
-model.add(Dropout(0.2))
 
-model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))  #Remember that input shape has to be the size of the dataset
-model.add(BatchNormalization())
+#2nd layer
 model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
 model.add(BatchNormalization())
 model.add(MaxPooling2D(pool_size = (2,2)))
 model.add(Dropout(0.2))
-
 
 #3rd layer
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))  #Remember that input shape has to be the size of the dataset
+model.add(BatchNormalization())
+
+#4th layer
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2)))
+model.add(Dropout(0.2))
+
+#5th layer
 model.add(Conv2D(64,(2,2), activation = 'relu', padding= 'same'))
 model.add(BatchNormalization())
 model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
 model.add(Dropout(0.3))
 
-model.add(Flatten())
 #Make Dense layers
+model.add(Flatten())
+
+#6th layer
 model.add(Dense(256, activation = 'relu'))
+model.add(BatchNormalization())
+model.add(Dropout(0.3))
+
+#7th layer
 model.add(Dense(128, activation = 'relu'))
+model.add(BatchNormalization())
+model.add(Dropout(0.3))
+
+#8th layer (output)
 model.add(Dense(10,activation = 'softmax'))
 
 #Model training
@@ -64,6 +73,7 @@ reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3)
 
 history = model.fit(x_train, y_train, validation_split = 0.3, epochs = 10, batch_size = 32, callbacks = [earlystops, reduce_lr], verbose = 1)
 
+#Model evaluation
 test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
 print(f"test accuracy: {test_acc}")
 
@@ -96,3 +106,16 @@ print(f"test accuracy: {test_acc}")
 # Epoch 10/10
 # 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 62s 57ms/step - accuracy: 0.8007 - loss: 0.5652 - val_accuracy: 0.7790 - val_loss: 0.6447
 # test accuracy: 0.77920001745224
+
+### After adding delayed learning rate adjustment:
+# Epoch 9/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 134s 122ms/step - accuracy: 0.7850 - loss: 0.5997 - val_accuracy: 0.7582 - val_loss: 0.7208 - learning_rate: 0.0010
+# Epoch 10/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 103s 94ms/step - accuracy: 0.7981 - loss: 0.5678 - val_accuracy: 0.7434 - val_loss: 0.7539 - learning_rate: 0.0010
+# test accuracy: 0.758400022983551
+# No better than the previous one...
+
+###After adding more batch normalisation layers and dropout layers, the accuracy converged much slower!
+# Epoch 10/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 93s 85ms/step - accuracy: 0.7381 - loss: 0.7533 - val_accuracy: 0.7663 - val_loss: 0.6632 - learning_rate: 0.0010
+# test accuracy: 0.76910001039505
