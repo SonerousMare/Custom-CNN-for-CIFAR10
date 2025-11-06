@@ -6,8 +6,8 @@ import matplotlib.pyplot as plt
 import tensorflow as tf
 from tensorflow import keras
 # from keras.callbacks import ReduceLROnPlateau
-# reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3)
-from keras.callbacks import EarlyStopping
+
+from keras.callbacks import EarlyStopping, ReduceLROnPlateau
 from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalAveragePooling2D
 from keras.datasets import cifar10
 from keras.utils import to_categorical
@@ -30,33 +30,39 @@ y_test = to_categorical(y_test, 10)
 #Building the model
 model = keras.Sequential()
 #1st layer
-model.add(Conv2D(32,(3,3), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
-model.add(BatchNormalization(axis=-1))
-model.add(MaxPooling2D(pool_size = (3,3), padding = 'valid'))
+model.add(Conv2D(32,(2,2), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
+model.add(BatchNormalization())
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
+model.add(MaxPooling2D(pool_size = (2,2)))
 model.add(Dropout(0.2))
 
-model.add(Conv2D(32,(3,3), activation= 'relu'))  #Remember that input shape has to be the size of the dataset
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))  #Remember that input shape has to be the size of the dataset
 model.add(BatchNormalization())
-model.add(MaxPooling2D(pool_size = (3,3), padding = 'valid'))
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2)))
 model.add(Dropout(0.2))
+
 
 #3rd layer
-model.add(Conv2D(32,(3,3), activation = 'relu'))
+model.add(Conv2D(64,(2,2), activation = 'relu', padding= 'same'))
 model.add(BatchNormalization())
-model.add(GlobalAveragePooling2D())
+model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
 model.add(Dropout(0.3))
 
 model.add(Flatten())
 #Make Dense layers
 model.add(Dense(256, activation = 'relu'))
+model.add(Dense(128, activation = 'relu'))
 model.add(Dense(10,activation = 'softmax'))
 
 #Model training
 model.compile(optimizer = 'adam', loss = 'categorical_crossentropy', metrics = ['accuracy'])
 
 earlystops = EarlyStopping(monitor = 'val_loss', patience = 3, verbose = 0, restore_best_weights=True)
+reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3)
 
-history = model.fit(x_train, y_train, validation_split = 0.3, epochs = 10, batch_size = 32, callbacks = [earlystops], verbose = 1)
+history = model.fit(x_train, y_train, validation_split = 0.3, epochs = 10, batch_size = 32, callbacks = [earlystops, reduce_lr], verbose = 1)
 
 test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
 print(f"test accuracy: {test_acc}")
@@ -85,3 +91,8 @@ print(f"test accuracy: {test_acc}")
 # 1250/1250 ━━━━━━━━━━━━━━━━━━━━ 55s 44ms/step - accuracy: 0.6647 - loss: 0.9482 - val_accuracy: 0.6918 - val_loss: 0.8574
 # Epoch 7/10
 # 1250/1250 ━━━━━━━━━━━━━━━━━━━━ 52s 42ms/step - accuracy: 0.6753 - loss: 0.9189 - val_accuracy: 0.6546 - val_loss: 0.9804
+
+#After increasing number of convolutional layers by 2 and increasing filter size from 32 to 64, we FINALLY hit an accuracy of 80%
+# Epoch 10/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 62s 57ms/step - accuracy: 0.8007 - loss: 0.5652 - val_accuracy: 0.7790 - val_loss: 0.6447
+# test accuracy: 0.77920001745224
