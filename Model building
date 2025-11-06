@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 import tensorflow as tf
 from tensorflow import keras
-from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten
+from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalMaxPooling2D
 from keras.datasets import cifar10
 from keras.utils import to_categorical
 
@@ -35,18 +35,24 @@ model.add(Dropout(0.2))
 #2nd layer
 model.add(Conv2D(32,(3,3), activation = 'relu'))
 model.add(BatchNormalization())
-model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
+model.add(GlobalMaxPooling2D())
 model.add(Dropout(0.2))
 
-Flatten()
+model.add(Flatten())
 #Make Dense layers
 model.add(Dense(512, activation = 'tanh'))
 model.add(Dense(10,activation = 'softmax'))
 
 #Model training
-model.compile(optimizer = 'adam', loss = 'binary_crossentropy', metrics = ['accuracy'])
+model.compile(optimizer = 'adam', loss = 'categorical_crossentropy', metrics = ['accuracy'])
 
-history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 22, batch_size = 64, verbose = 1)
+history = model.fit(x_train, y_train, validation_split = 0.2, epochs = 10, batch_size = 128, verbose = 1)
 
 test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
 print(f"test accuracy: {test_acc}")
+
+
+#### Without global pooling layer
+# Epoch 8/8
+# 313/313 ━━━━━━━━━━━━━━━━━━━━ 38s 121ms/step - accuracy: 0.7833 - loss: 0.6251 - val_accuracy: 0.6658 - val_loss: 1.0524
+# test accuracy: 0.659600019454956
