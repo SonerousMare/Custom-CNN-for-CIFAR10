@@ -1,118 +1,121 @@
-#Aim of project - To take real-life picture of a handwritten number and use model trained on MNIST to identify it
-#----------------------------------------------------------------------------------------------------------------#
 
-
-#### We will need to find image location ####
-import os
-
-
-
-#### We will need to check that the image loaded using plt.show ####
-import matplotlib.pyplot as plt
-
-
-#### Importing tensorflow relevant modules and classes ####
+import numpy as np
 import tensorflow as tf
 from tensorflow import keras
+# from keras.callbacks import ReduceLROnPlateau
 
-# Importing our dataset
-from keras.datasets import mnist
-
+from keras.callbacks import EarlyStopping, ReduceLROnPlateau
+from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalAveragePooling2D
+from keras.datasets import cifar10
 from keras.utils import to_categorical
 
-# import the pre-trained model 
-from keras.applications import ResNet50
+#Loading the data
+(x_train, y_train), (x_test, y_test) = keras.datasets.cifar10.load_data() #delete keras.datasets from this
 
-#import functions to help us process the image into an input for the model
-from keras.applications.resnet50 import preprocess_input, decode_predictions
+#Normalising the data. We have to convert from uint8 to float first!
+x_train = x_train.astype('float32')/255.0
+x_test = x_test.astype('float32')/255.0 
 
-from keras.preprocessing import image 
-
-from keras.preprocessing.image import img_to_array, array_to_img
-
-#required to expand dimensions of image because resnet will take 4 dimensions, not 3
-import numpy as np
-
-
-#----------------------------------------------------------------------------------------------end of imports
-
-#### LOADING PHASE
-
-#loading the pretrained model in first
-model = ResNet50(weights = 'imagenet', include_top= 'True', pooling = None, input_shape= (224,224,3))
-
-#Let us load the data from the MNIST database
-(x_train, y_train), (x_test, y_test) = mnist.load_data() 
-
-
-
-####  Now, we process the dataset
-# x_train = x_train.astype('float32')/255.0
-# x_test = x_test.astype('float32')/255.0
-# x_train = np.expand_dims(x_train, -1)
-# x_test = np.expand_dims(x_test, -1)
-
-# x_train = x_train/255.0
-# x_test = x_test/255.0
-
-x_train_rgb = np.repeat(x_train[..., np.newaxis], 3, axis=-1)  # Convert to 28x28x3
-x_test_rgb = np.repeat(x_test[..., np.newaxis], 3, axis=-1)    # Convert to 28x28x3
-
-# Resize to 224x224 (ResNet50 expects this size)
-x_train_resized = tf.image.resize(x_train_rgb, (224, 224)).numpy()  # Resize images
-x_test_resized = tf.image.resize(x_test_rgb, (224, 224)).numpy() 
-
-x_train_resized = x_train_resized/255.0
-x_test_resized = x_test_resized/255.0
 
 y_train = to_categorical(y_train, 10)
 y_test = to_categorical(y_test, 10)
 
-print(f"Train data shape: {x_train_resized.shape}")
-print(f"Test data shape: {x_test_resized.shape}")
+#Building the model
+model = keras.Sequential()
 
+#1st layer (input)
+model.add(Conv2D(32,(2,2), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
+model.add(BatchNormalization())
 
+#2nd layer
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2)))
+model.add(Dropout(0.2))
 
-#### Loading the image inside ####
-script_dir = os.path.dirname(os.path.abspath(__file__)) #Directly finds the path...no hassle!
-Number_path = os.path.join(script_dir, "For OCR.jpg")
-if os.path.exists(Number_path):
-    print(f"Found the image at {Number_path}")
-else:
-    print(f"Image not found at {Number_path}")
+#3rd layer
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))  #Remember that input shape has to be the size of the dataset
+model.add(BatchNormalization())
 
-Number = image.load_img(Number_path, target_size= (224,224), interpolation= 'nearest', color_mode= 'rgb')
+#4th layer
+model.add(Conv2D(64,(2,2), activation= 'relu', padding= 'same'))
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2)))
+model.add(Dropout(0.2))
 
+#5th layer
+model.add(Conv2D(64,(2,2), activation = 'relu', padding= 'same'))
+model.add(BatchNormalization())
+model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))
+model.add(Dropout(0.3))
 
+#Make Dense layers
+model.add(Flatten())
 
-#### Checking if image loaded or not
-plt.imshow(Number, cmap = "gray")
-plt.axis('off')
-plt.show()
+#6th layer
+model.add(Dense(256, activation = 'relu'))
+model.add(BatchNormalization())
+model.add(Dropout(0.3))
 
+#7th layer
+model.add(Dense(128, activation = 'relu'))
+model.add(BatchNormalization())
+model.add(Dropout(0.3))
 
+#8th layer (output)
+model.add(Dense(10,activation = 'softmax'))
 
-#converting the image to an array and increasing its dimensions
-imggarray = keras.utils.img_to_array(Number)
-print(f"Shape of the image array: {imggarray.shape}") 
-imggarray = imggarray/255.0
-imggarray = np.expand_dims(imggarray, axis = 0)
-imggarray = preprocess_input(imggarray)
-print(f"Shape of the processed image: {imggarray.shape}")
-
-
-
-#### Training the model
-
+#Model training
 model.compile(optimizer = 'adam', loss = 'categorical_crossentropy', metrics = ['accuracy'])
 
-model.fit(x_train_resized, y_train, epochs = 10, batch_size = 32, verbose = 1, validation_split= 0.3)
+earlystops = EarlyStopping(monitor = 'val_loss', patience = 3, verbose = 0, restore_best_weights=True)
+reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3)
+
+history = model.fit(x_train, y_train, validation_split = 0.3, epochs = 10, batch_size = 32, callbacks = [earlystops, reduce_lr], verbose = 1)
+
+#Model evaluation
+test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
+print(f"test accuracy: {test_acc}")
 
 
-#### Now we can predict what it is 
-test_loss, test_acc = model.predict(x_test_resized, y_test, verbose = 0)
+#### Without global pooling layer
+# Epoch 8/8
+# 313/313 ━━━━━━━━━━━━━━━━━━━━ 38s 121ms/step - accuracy: 0.7833 - loss: 0.6251 - val_accuracy: 0.6658 - val_loss: 1.0524
+# test accuracy: 0.659600019454956
 
-history = model.predict(imggarray)
-print(f"The accuracy is actually {test_acc}")
-predicted_class = np.argmax(history, axis=-1)
-print(f"Predicted Class for External Image: {predicted_class}")
+#### With global average pooling layer
+#Going up SO slowly! stopped training
+
+##With more adjustments
+# Epoch 10/10
+# 313/313 ━━━━━━━━━━━━━━━━━━━━ 40s 83ms/step - accuracy: 0.6361 - loss: 1.0242 - val_accuracy: 0.6526 - val_loss: 0.9822
+# test accuracy: 0.6470000147819519
+
+### Added early stopping 
+# Epoch 10/10
+# 157/157 ━━━━━━━━━━━━━━━━━━━━ 63s 401ms/step - accuracy: 0.7132 - loss: 0.8112 - val_accuracy: 0.6819 - val_loss: 0.9453
+# test accuracy: 0.6759999990463257
+
+#Even with decreased batch_size
+# Epoch 6/10
+# 1250/1250 ━━━━━━━━━━━━━━━━━━━━ 55s 44ms/step - accuracy: 0.6647 - loss: 0.9482 - val_accuracy: 0.6918 - val_loss: 0.8574
+# Epoch 7/10
+# 1250/1250 ━━━━━━━━━━━━━━━━━━━━ 52s 42ms/step - accuracy: 0.6753 - loss: 0.9189 - val_accuracy: 0.6546 - val_loss: 0.9804
+
+#After increasing number of convolutional layers by 2 and increasing filter size from 32 to 64, we FINALLY hit an accuracy of 80%
+# Epoch 10/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 62s 57ms/step - accuracy: 0.8007 - loss: 0.5652 - val_accuracy: 0.7790 - val_loss: 0.6447
+# test accuracy: 0.77920001745224
+
+### After adding delayed learning rate adjustment:
+# Epoch 9/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 134s 122ms/step - accuracy: 0.7850 - loss: 0.5997 - val_accuracy: 0.7582 - val_loss: 0.7208 - learning_rate: 0.0010
+# Epoch 10/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 103s 94ms/step - accuracy: 0.7981 - loss: 0.5678 - val_accuracy: 0.7434 - val_loss: 0.7539 - learning_rate: 0.0010
+# test accuracy: 0.758400022983551
+# No better than the previous one...
+
+###After adding more batch normalisation layers and dropout layers, the accuracy converged much slower!
+# Epoch 10/10
+# 1094/1094 ━━━━━━━━━━━━━━━━━━━━ 93s 85ms/step - accuracy: 0.7381 - loss: 0.7533 - val_accuracy: 0.7663 - val_loss: 0.6632 - learning_rate: 0.0010
+# test accuracy: 0.76910001039505
