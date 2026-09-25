@@ -5,7 +5,7 @@ from tensorflow import keras
 # from keras.callbacks import ReduceLROnPlateau
 
 from keras.callbacks import EarlyStopping, ReduceLROnPlateau
-from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalAveragePooling2D
+from keras.layers import Conv2D, Dropout, BatchNormalization, Dense, MaxPooling2D, Flatten, GlobalAveragePooling2D, RandomFlip, RandomTranslation, RandomRotation
 from keras.datasets import cifar10
 from keras.utils import to_categorical
 
@@ -20,8 +20,15 @@ x_test = x_test.astype('float32')/255.0
 y_train = to_categorical(y_train, 10)
 y_test = to_categorical(y_test, 10)
 
+#Building a network of data augmentation layer
+
 #Building the model
 model = keras.Sequential()
+
+# Data augmentation layer (0th layer)
+model.add(RandomRotation(factor = 0.02, fill_mode= "reflect", interpolation = "bilinear"), 
+          RandomFlip(seed= None), 
+          RandomTranslation(height_factor= 0.05, width_factor= 0.05, fill_mode= "reflect",interpolation= "bilinear"))
 
 #1st layer (input)
 model.add(Conv2D(32,(2,2), activation= 'relu', input_shape = (32,32,3)))  #Remember that input shape has to be the size of the dataset
@@ -74,7 +81,7 @@ reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3)
 history = model.fit(x_train, y_train, validation_split = 0.3, epochs = 10, batch_size = 32, callbacks = [earlystops, reduce_lr], verbose = 1)
 
 #Model evaluation
-test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 0)
+test_loss, test_acc = model.evaluate(x_test, y_test, verbose = 1)
 print(f"test accuracy: {test_acc}")
 
 
