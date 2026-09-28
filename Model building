@@ -34,32 +34,34 @@ model.add(RandomTranslation(height_factor= 0.05, width_factor= 0.05, fill_mode= 
 
 #1st layer (input)
 model.add(Conv2D(filters = 32, kernel_size= (2,2), activation= 'relu', input_shape = (32,32,3), kernel_regularizer=L2(1e-4)))  #Remember that input shape has to be the size of the dataset
-model.add(Conv2D(filters = 32, kernel_size= (2,2), activation= 'relu', input_shape = (32,32,3), kernel_regularizer=L2(1e-4)))  #Remember that input shape has to be the size of the dataset
+#model.add(Conv2D(filters = 32, kernel_size= (2,2), activation= 'relu', input_shape = (32,32,3), kernel_regularizer=L2(1e-4)))  #Remember that input shape has to be the size of the dataset
 model.add(BatchNormalization())                                                              #Do we need to add any arguments to our batch normalisation?
 
 #2nd layer
 model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
-model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
+#model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
 model.add(BatchNormalization())
 model.add(MaxPooling2D(pool_size = (2,2)))
 model.add(Dropout(0.2))
 
 #3rd layer
 model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))  #Remember that input shape has to be the size of the dataset
-model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))  #Remember that input shape has to be the size of the dataset
+#model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))  #Remember that input shape has to be the size of the dataset
 model.add(BatchNormalization())
 
 #4th layer
 model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
+#model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
 #model.add(BatchNormalization())
 model.add(MaxPooling2D(pool_size = (2,2)))
 #model.add(Dropout(0.2))
 
-#5th layer
-model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
-#model.add(BatchNormalization())
-model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))    #Is there any reason why we have valid padding here? 
-#model.add(Dropout(0.3))                                          #Is there any specific reason that we have a dropout rate of 0.3 here?
+# #5th layer
+# model.add(Conv2D(filters = 64,kernel_size= (2,2), activation= 'relu', padding= 'same', kernel_regularizer=L2(1e-4)))
+# model.add(BatchNormalization())
+# model.add(MaxPooling2D(pool_size = (2,2), padding = 'valid'))    #Is there any reason why we have valid padding here? 
+# #model.add(Dropout(0.3))                                          #Is there any specific reason that we have a dropout rate of 0.3 here?
+
 
 #Make Dense layers
 model.add(Flatten())                                             # Would a global average pooling layer be better here? Why or why not?
