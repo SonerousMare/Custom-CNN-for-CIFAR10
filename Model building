@@ -28,8 +28,8 @@ y_test = to_categorical(y_test, 10)
 model = keras.Sequential()
 
 # Data augmentation layer (0th layer)
-model.add(RandomRotation(factor = 0.02, fill_mode= "reflect", interpolation = "bilinear"))
-model.add(RandomFlip(seed= None))
+#model.add(RandomRotation(factor = 0.02, fill_mode= "reflect", interpolation = "bilinear"))
+model.add(RandomFlip(mode = "horizontal"))
 model.add(RandomTranslation(height_factor= 0.05, width_factor= 0.05, fill_mode= "reflect",interpolation= "bilinear"))
 
 #1st layer (input)
@@ -77,9 +77,10 @@ model.add(BatchNormalization())
 #model.add(Dropout(0.3))
 
 #8th layer
-model.add(Dense(128, activation = 'relu'))
+model.add(Dense(64, activation = 'relu'))
 
-
+#9th layer
+model.add(Dense(64, activation = 'relu'))
 
 
 #9th layer (output)
@@ -91,7 +92,7 @@ model.compile(optimizer = 'adam', loss = 'categorical_crossentropy', metrics = [
 
 # Setting up callbacks
 earlystops = EarlyStopping(monitor = 'val_loss',min_delta=0.01, patience = 3, verbose = 1, restore_best_weights=True)
-reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.2, patience=1, model = "auto")
+reduce_lr = ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=4, mode = "min", min_delta= 0.001, min_lr= 1e-6)
 excel = CSVLogger("CustomCIFAR10data.csv", append= False)
 checkpoint = ModelCheckpoint("CustomCNNCIFAR10.keras", monitor = "val_loss", verbose = 1, save_best_only= True, mode = "auto")
 
