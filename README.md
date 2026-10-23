@@ -1,1 +1,1 @@
-**An attempt to build a CNN to achieve 80%+ accuracy on the CIFAR10 dataset.**
+**An attempt to build a CNN to achieve 90%+ accuracy on the CIFAR10 dataset.**
